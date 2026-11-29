@@ -1,0 +1,56 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=ieee]{biblatex}
+\addbibresource{referencias.bib}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+{\large Universidad T\'ecnica Estatal de Quevedo}\\[2pt]
+Facultad de Ciencias de la Computaci\'on\\
+Ingenier\'ia de Software\\[1.5cm]
+{\Large\textbf{FORM-IC-01: Investigaci\'on individual}}\\[4pt]
+Arquitecturas distribuidas en la industria\\[1.5cm]
+Aplicaciones Distribuidas (ISR-701) -- Paralelo A\\[1.5cm]
+\textbf{Estudiante:} John Jairo Silva Trivi\~no\\
+\textbf{Correo:} jsilvat2@uteq.edu.ec\\
+\textbf{Estilo:} Arquitectura orientada a eventos (EDA)\\
+\textbf{Caso:} Agoda y su plataforma de eventos sobre Apache Kafka\\[1.5cm]
+Semana 5 -- noviembre de 2026
+\end{titlepage}
+
+\section{Descripci\'on del caso}
+% TODO (escribir con tus palabras): empresa, sistema y escala, con cifras citadas~\cite{sit2021agoda}.
+% Cifras que la fuente si da: ~1,5 billones de eventos/dia en 2021; crecimiento ~2x anual.
+
+\section{Por qu\'e se eligi\'o el estilo y qu\'e hab\'ia antes}
+% TODO: la arquitectura previa (registro en disco + Forwarder) y por que Kafka~\cite{sit2021agoda}.
+% Aclarar que el "antes" es la forma de enviar eventos de analitica, no una arquitectura sin eventos.
+
+\section{Beneficios obtenidos}
+% TODO: datos medibles que la fuente ofrece (latencia p99, 85 % de desarrolladores). Declarar lo que NO da (costos, clusteres).
+
+\section{Desaf\'ios y c\'omo se resolvieron}
+% TODO: al menos 2-3 desafios de la fuente con su solucion (completitud de datos, planificacion de capacidad, aislamiento de fallos).
+
+\section{Aplicaci\'on al proyecto propio (PFC)}
+% TODO: que tomarias del caso para el PFC de tu equipo y que no, y por que.
+% Apoyo academico: \cite{soylemez2022,silva2025}.
+
+\section{Evidencias de autor\'ia}
+\subsection{Captura de la fuente principal}
+% TODO: insertar tu captura con subrayados: \includegraphics[width=\linewidth]{capturas/agoda_subrayado.png}
+\subsection{Sistema conocido de primera mano}
+% TODO: un sistema que uses o conozcas de primera mano donde reconozcas EDA.
+\subsection{Declaraci\'on de uso de inteligencia artificial}
+% TODO: declaracion VERDADERA: herramienta, modelo, para que se uso y como lo verificaste.
+
+\printbibliography
+
+\end{document}
