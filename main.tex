@@ -1,56 +1,54 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[10pt,a4paper]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[spanish]{babel}
-\usepackage[margin=2.2cm]{geometry}
+\usepackage[margin=1.8cm]{geometry}
 \usepackage{graphicx}
 \usepackage{csquotes}
+\usepackage[hidelinks]{hyperref}
 \usepackage[backend=biber,style=ieee]{biblatex}
 \addbibresource{referencias.bib}
-
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{5pt}{2pt}
+\titleformat{\section}{\normalfont\normalsize\bfseries}{\thesection.}{0.4em}{}
+\setlength{\parskip}{2pt}
 \begin{document}
-
-\begin{titlepage}
-\centering
-{\large Universidad T\'ecnica Estatal de Quevedo}\\[2pt]
-Facultad de Ciencias de la Computaci\'on\\
-Ingenier\'ia de Software\\[1.5cm]
-{\Large\textbf{FORM-IC-01: Investigaci\'on individual}}\\[4pt]
-Arquitecturas distribuidas en la industria\\[1.5cm]
-Aplicaciones Distribuidas (ISR-701) -- Paralelo A\\[1.5cm]
-\textbf{Estudiante:} John Jairo Silva Trivi\~no\\
-\textbf{Correo:} jsilvat2@uteq.edu.ec\\
-\textbf{Estilo:} Arquitectura orientada a eventos (EDA)\\
-\textbf{Caso:} Agoda y su plataforma de eventos sobre Apache Kafka\\[1.5cm]
-Semana 5 -- noviembre de 2026
-\end{titlepage}
+\begin{center}
+{\large\textbf{FORM-IC-01: Agoda y la arquitectura orientada a eventos con Apache Kafka}}\\[2pt]
+Universidad T\'ecnica Estatal de Quevedo -- Facultad de Ciencias de la Computaci\'on -- Software\\
+Aplicaciones Distribuidas (ISR-701), paralelo A -- John Jairo Silva Trivi\~no (jsilvat2@uteq.edu.ec) -- 28 de noviembre de 2026
+\end{center}
 
 \section{Descripci\'on del caso}
-% TODO (escribir con tus palabras): empresa, sistema y escala, con cifras citadas~\cite{sit2021agoda}.
-% Cifras que la fuente si da: ~1,5 billones de eventos/dia en 2021; crecimiento ~2x anual.
+Agoda comenz\'o a usar Apache Kafka en 2015 para eventos de an\'alisis de datos, sobre todo hacia su lago de datos y sus sistemas de monitoreo y alertas casi en tiempo real. Seg\'un Sit~\cite{sit2021agoda}, el uso creci\'o en promedio el doble cada a\~no hasta unos 1,5 billones de eventos diarios en 2021, y luego se ampli\'o a API as\'incronas, replicaci\'on de datos entre centros de datos y procesos de aprendizaje autom\'atico.
 
-\section{Por qu\'e se eligi\'o el estilo y qu\'e hab\'ia antes}
-% TODO: la arquitectura previa (registro en disco + Forwarder) y por que Kafka~\cite{sit2021agoda}.
-% Aclarar que el "antes" es la forma de enviar eventos de analitica, no una arquitectura sin eventos.
+\section{Por qu\'e este estilo y qu\'e hab\'ia antes}
+La forma de enviar eventos era un registro en dos pasos: la biblioteca cliente escribe los eventos en disco y un proceso aparte, el \emph{Forwarder}, los lee y los env\'ia a Kafka~\cite{sit2021agoda}. Esto no era una arquitectura sin eventos, sino la manera de entregarlos. Se eligi\'o por simplicidad para la mayor\'ia (85\,\%) de los desarrolladores, que solo quieren enviar datos anal\'iticos y aceptan retrasos de hasta unos 10~s~\cite{sit2021agoda}. El desacoplamiento entre quien genera y quien consume eventos es la idea central de EDA en microservicios~\cite{silva2025}.
 
 \section{Beneficios obtenidos}
-% TODO: datos medibles que la fuente ofrece (latencia p99, 85 % de desarrolladores). Declarar lo que NO da (costos, clusteres).
+El art\'iculo reporta una latencia p99 de unos 10~s de extremo a extremo, ajustable a 1~s con lotes m\'as peque\~nos y menor rendimiento, y los casos que necesitan menos de un segundo evitan el Forwarder~\cite{sit2021agoda}. Tambi\'en muestra que el modelo aguanta la escala de 1,5 billones de eventos al d\'ia. La fuente no reporta costos, n\'umero de cl\'usteres ni especificaciones de hardware, as\'i que no los afirmo.
 
 \section{Desaf\'ios y c\'omo se resolvieron}
-% TODO: al menos 2-3 desafios de la fuente con su solucion (completitud de datos, planificacion de capacidad, aislamiento de fallos).
+(1)~Mantener un Forwarder sano en cada nodo: el equipo de Kafka lo despliega y lo monitorea, y el art\'iculo dice que se mitiga con monitoreo y herramientas autom\'aticas. (2)~Aislar fallos: dividieron los cl\'usteres por caso de uso en vez de uno grande por centro de datos. (3)~Confiar en que los datos est\'en completos: las bibliotecas cliente cuentan los mensajes por intervalos de tiempo y esas auditor\'ias van a un cl\'uster aparte~\cite{sit2021agoda}. Queda una limitaci\'on abierta: el cliente no recibe confirmaci\'on de que Kafka recibi\'o el mensaje.
 
-\section{Aplicaci\'on al proyecto propio (PFC)}
-% TODO: que tomarias del caso para el PFC de tu equipo y que no, y por que.
-% Apoyo academico: \cite{soylemez2022,silva2025}.
+\section{Aplicaci\'on al proyecto propio (SSDC)}
+SSDC tiene una escala mucho menor que Agoda, as\'i que no copiar\'iamos su infraestructura. Tomar\'iamos dos ideas. Primera, desacoplar a quien publica de quien consume: en nuestro dise\~no, \texttt{ms-convocatorias} y \texttt{ms-evaluacion} publican eventos como \texttt{convocatorias.convocatoria\_publicada.v1} y \texttt{evaluacion.evaluacion\_terminada.v1} a una cola de mensajes, y \texttt{ms-notificaciones} los consume sin que el publicador la llame, lo que atiende la comunicaci\'on e integraci\'on entre servicios, uno de los desaf\'ios de los microservicios~\cite{soylemez2022}. Segunda, registrar y vigilar los eventos: \texttt{ms-auditoria} recibe todos los eventos, y bastar\'ia un registro sencillo de publicados y procesados, al estilo de las auditor\'ias de Agoda, que se alinea con el monitoreo y el registro como categor\'ia de desaf\'io~\cite{soylemez2022}. No implementar\'iamos por ahora cl\'usteres separados, un Forwarder propio ni cobro por bytes: con el volumen de SSDC a\~nadir\'ian complejidad sin un beneficio necesario.
 
+\newpage
 \section{Evidencias de autor\'ia}
-\subsection{Captura de la fuente principal}
-% TODO: insertar tu captura con subrayados: \includegraphics[width=\linewidth]{capturas/agoda_subrayado.png}
-\subsection{Sistema conocido de primera mano}
-% TODO: un sistema que uses o conozcas de primera mano donde reconozcas EDA.
+\textbf{Captura de la fuente principal.} Art\'iculo de Sit~\cite{sit2021agoda}, con t\'itulo, autor y fecha visibles, y el p\'arrafo citado resaltado.
+
+\begin{center}
+\includegraphics[width=0.46\linewidth]{capturas/agoda_titulo.png}\hfill
+\includegraphics[width=0.46\linewidth]{capturas/agoda_subrayado.png}
+\end{center}
+
+\textbf{Sistema conocido de primera mano (dise\~no de SSDC).} Dise\~namos, no ejecutamos, este flujo: cuando se publica una convocatoria, \texttt{ms-convocatorias} emite el evento \texttt{convocatorias.convocatoria\_publicada.v1} a la cola; \texttt{ms-notificaciones} lo recibe y env\'ia el aviso por correo a los postulantes, y \texttt{ms-auditoria} lo registra. El publicador no conoce a los consumidores.
+
+\textbf{Sobre las referencias.} El enlace oficial del art\'iculo de ICEIS 2025 es \url{https://www.scitepress.org/PublishedPapers/2025/133486}; seg\'un esa p\'agina, las actas fueron enviadas para evaluaci\'on de indexaci\'on, por lo que no afirmo que ya est\'en indexadas.
+
 \subsection{Declaraci\'on de uso de inteligencia artificial}
-% TODO: declaracion VERDADERA: herramienta, modelo, para que se uso y como lo verificaste.
+Us\'e Claude (Anthropic, modelo Claude Sonnet 5.5) para preparar la estructura del repositorio y del archivo \texttt{main.tex} y para se\~nalar d\'onde mis secciones eran gen\'ericas. El an\'alisis y las decisiones sobre SSDC son m\'ios. Abr\'i yo el art\'iculo de Agoda y cada DOI, tom\'e las capturas y revis\'e el texto final.
 
 \printbibliography
-
 \end{document}
